@@ -36,6 +36,7 @@ git submodule update --init
 |---|---|
 | `vendor/browser-agent-skills/` | submodule → `BrowserShield/browser-agent-skills` |
 | `.agents/skills/<name>` (frontend profile, 20 skills) | symlink → `../../vendor/browser-agent-skills/skills/<name>` |
+| `.agents/skills/git-commit` | tracked copy of the global `git-commit` skill |
 | `.agents/skills/openspec*` | OpenSpec-CLI-generated folders (real files) |
 | `vendor/browser-agent-specs/` | submodule → `BrowserShield/browser-agent-specs` |
 | `./openspec` | symlink → `vendor/browser-agent-specs/openspec` |
