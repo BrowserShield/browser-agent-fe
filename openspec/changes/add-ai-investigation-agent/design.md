@@ -71,9 +71,9 @@ The worker runs the investigation agent on the snapshot and validates structured
 
 ### 7. Admin API and analyst queries
 
-Routes live under `/api/v1/admin/investigations`: create, list filtered by session and status, read by ID, and `POST /query`. They sit behind the existing authenticated middleware; the exact admin role rule remains TBD-10 and requester never comes from the request body.
+Routes live under `/v1/admin/investigations`: create, list filtered by session and status, read by ID, and `POST /query`. They sit behind the existing authenticated middleware with the `analyst`/`admin` role rule from `backend/admin-api`; requester never comes from the request body.
 
-`POST /api/v1/admin/investigations/query` accepts A2A v1.0 JSON RPC 2.0 requests: `SendMessage` returns one JSON RPC response and `SendStreamingMessage` returns SSE frames whose data are JSON RPC responses carrying A2A events. a2a-go v2.9.0 implements A2A v1.0 and defines these method names; `message/send` and `message/stream` are earlier protocol spellings, so this design follows the v1.0 standard. The handler forwards to the super agent over A2A. A query has an optional session filter and may search one or many stored investigations. Missing evidence is answered by the agent, not converted to a 404.
+`POST /v1/admin/investigations/query` accepts A2A v1.0 JSON RPC 2.0 requests: `SendMessage` returns one JSON RPC response and `SendStreamingMessage` returns SSE frames whose data are JSON RPC responses carrying A2A events. a2a-go v2.9.0 implements A2A v1.0 and defines these method names; `message/send` and `message/stream` are earlier protocol spellings, so this design follows the v1.0 standard. The handler forwards to the super agent over A2A. A query has an optional session filter and may search one or many stored investigations. Missing evidence is answered by the agent, not converted to a 404.
 
 ## Risks / Trade-offs
 
@@ -82,7 +82,7 @@ Routes live under `/api/v1/admin/investigations`: create, list filtered by sessi
 - **Single binary calls itself over A2A** -> inline specialist card plus configurable base URL avoids startup fetch loops; tests use an `httptest` server to exercise the real network hop.
 - **Enqueue and insert are not atomic** -> task ID equals investigation ID and the pending sweep re-enqueues safely.
 - **In-memory A2A tasks disappear on restart** -> acceptable because queries are read-only and investigation results are in PostgreSQL.
-- **Admin role model is still open** -> routes require existing authenticated middleware and no anonymous path; TBD-10 remains open rather than inventing a role check.
+- **Admin role model** -> `/v1/admin/*` requires Clerk session plus `analyst` or `admin` role from `backend/admin-api`; no anonymous path.
 
 ## Migration Plan
 
@@ -91,7 +91,7 @@ The first pass adds dependencies, optional LLM config and the `internal/agents` 
 ## Open Questions
 
 - Exact retry count, backoff schedule, model timeout and pending-sweep interval are configuration values to choose during implementation.
-- TBD-10 (admin auth and role model) stays open; the routes reuse existing authenticated middleware until it closes.
+- TBD-10 (admin auth and role model) is closed by `add-api-contracts` (`backend/admin-api`); routes require role `analyst` or `admin`.
 
 ## Sources and links
 

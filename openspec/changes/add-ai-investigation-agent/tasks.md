@@ -21,9 +21,9 @@
 
 ## 4. Admin API and routing
 
-- [ ] 4.1 Add admin handlers for `POST /api/v1/admin/investigations`, `GET /api/v1/admin/investigations`, `GET /api/v1/admin/investigations/{id}` with RFC 7807 errors and requester from auth context; verify handler tests including validation and conflict-return behaviour.
-- [ ] 4.2 Add `POST /api/v1/admin/investigations/query` accepting A2A v1.0 JSON RPC 2.0 `SendMessage` and `SendStreamingMessage`, forwarding to the super agent over A2A with SSE frame passthrough, optional session filter and agent-answered missing evidence; verify sync JSON, SSE, and missing-evidence tests plus streaming middleware exclusions.
-- [ ] 4.3 Mount A2A mounts and admin routes in the Echo router behind existing auth middleware while keeping TBD-10 open; verify router tests cover 401 without auth and successful authenticated dispatch.
+- [ ] 4.1 Add admin handlers for `POST /v1/admin/investigations`, `GET /v1/admin/investigations`, `GET /v1/admin/investigations/{id}` with RFC 7807 errors and requester from auth context; verify handler tests including validation and conflict-return behaviour.
+- [ ] 4.2 Add `POST /v1/admin/investigations/query` accepting A2A v1.0 JSON RPC 2.0 `SendMessage` and `SendStreamingMessage`, forwarding to the super agent over A2A with SSE frame passthrough, optional session filter and agent-answered missing evidence; verify sync JSON, SSE, and missing-evidence tests plus streaming middleware exclusions.
+- [ ] 4.3 Mount A2A mounts and admin routes in the Echo router behind existing auth middleware with the `analyst`/`admin` role rule from `backend/admin-api`; verify router tests cover 401 without auth, 403 without role and successful authenticated dispatch.
 
 ## 5. Infrastructure and knowledge base
 
@@ -33,10 +33,10 @@
 ## 6. Integration verification
 
 - [ ] 6.1 Wire the starter runtime into `cmd/browser-agent-backend` configuration loading (without enabling public routes until admin auth decisions are settled) and verify the full binary boots without LLM variables set and fails clearly when agent config is partial.
-- [ ] 6.2 Run `task test`, `gofmt`/`golangci-lint`, and `openspec validate --all --store browser-agent-specs`; verify all pass and record any environment-only skips.
+- [ ] 6.2 Run `task test`, `gofmt`/`golangci-lint`, and `openspec validate --all`; verify all pass and record any environment-only skips.
 
 ## Workflow follow-up
 
-- Commit the `browser-agent-specs` change, then bump the `browser-agent-specs` submodule pin in `browser-agent-backend`.
+- Archive the OpenSpec change in this repository after implementation tasks are complete and verified.
 - After implementation tasks are complete and verified, archive the OpenSpec change.
 - Run the gated Foundry contract test against the deployed endpoint before enabling the agent routes in a shared environment.
