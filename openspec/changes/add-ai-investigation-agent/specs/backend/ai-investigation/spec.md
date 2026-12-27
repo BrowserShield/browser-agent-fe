@@ -163,7 +163,7 @@ Model errors, timeouts, and invalid output SHALL be retried with backoff up to a
 
 ### Requirement: Admin investigation endpoints
 
-The backend SHALL expose under `/api/v1/admin/investigations`: `POST /api/v1/admin/investigations` to request one from a snapshot, `GET /api/v1/admin/investigations` filtered by session and status, `GET /api/v1/admin/investigations/{id}`, and `POST /api/v1/admin/investigations/query`. All SHALL require the existing authenticated middleware; the exact admin role rule remains TBD-10. `requester` SHALL come from the auth context, never the request body.
+The backend SHALL expose under `/v1/admin/investigations`: `POST /v1/admin/investigations` to request one from a snapshot, `GET /v1/admin/investigations` filtered by session and status, `GET /v1/admin/investigations/{id}`, and `POST /v1/admin/investigations/query`. All SHALL require the existing authenticated middleware with role `analyst` or `admin` per `backend/admin-api`. `requester` SHALL come from the auth context, never the request body.
 
 #### Scenario: Unauthenticated admin call is rejected
 
@@ -177,7 +177,7 @@ The backend SHALL expose under `/api/v1/admin/investigations`: `POST /api/v1/adm
 
 ### Requirement: Analyst query JSON RPC sync and stream
 
-`POST /api/v1/admin/investigations/query` SHALL accept A2A v1.0 JSON RPC 2.0 requests. `SendMessage` SHALL return one JSON RPC response. `SendStreamingMessage` SHALL return SSE frames whose data are JSON RPC responses carrying A2A events. The route SHALL forward the request to the super agent over A2A, support an optional session filter, search one or many stored investigations, and answer with citations.
+`POST /v1/admin/investigations/query` SHALL accept A2A v1.0 JSON RPC 2.0 requests. `SendMessage` SHALL return one JSON RPC response. `SendStreamingMessage` SHALL return SSE frames whose data are JSON RPC responses carrying A2A events. The route SHALL forward the request to the super agent over A2A, support an optional session filter, search one or many stored investigations, and answer with citations.
 
 #### Scenario: Synchronous query returns one JSON RPC response
 
@@ -196,9 +196,9 @@ The backend SHALL expose under `/api/v1/admin/investigations`: `POST /api/v1/adm
 
 ### Requirement: Open Phase I decisions remain open
 
-This change SHALL leave Phase I items TBD-6, TBD-7, TBD-10, TBD-11, and TBD-12 open and SHALL NOT fix numeric latency or throughput targets. New choices made by this change SHALL be recorded as new decisions with rationale, not as Phase I report findings.
+This change SHALL leave Phase I items TBD-6, TBD-7, TBD-11, and TBD-12 open and SHALL NOT fix numeric latency or throughput targets; TBD-10 is closed by `add-api-contracts`. New choices made by this change SHALL be recorded as new decisions with rationale, not as Phase I report findings.
 
 #### Scenario: Unrelated TBDs are not silently fixed
 
 - **WHEN** this change is reviewed against the Phase I TBD register
-- **THEN** TBD-6, TBD-7, TBD-10, TBD-11, and TBD-12 still read as open, and ADK Go, A2A, model provider, and storage choices are labelled as new decisions
+- **THEN** TBD-6, TBD-7, TBD-11, and TBD-12 still read as open, and ADK Go, A2A, model provider, and storage choices are labelled as new decisions
