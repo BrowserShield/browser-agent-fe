@@ -20,52 +20,84 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # BrowserShield — agent skills & specs
 
+## Mandatory first-read skill
+
+Every prompt that touches this repository — building, changing, reviewing, or
+testing pages, components, styles, tokens, hooks, site compositions, or
+frontend specs — **must load `.agents/skills/browsershield-frontend/SKILL.md`
+first**, before any other skill or edit. It is the repository's house
+standard for the production frontend: design tokens and CSS, the
+shadcn/ui-sdk → atoms → primitives → site layering, `IceCreamHarness`,
+accessibility, React 19 / Next 16 conventions, BrowserShield invariants, and
+verification gates. Where another skill conflicts with it, this skill and
+the repository code win.
+
+## Mandatory PR workflow
+
+Create, update, or prepare pull requests only through the `git-pr` skill
+(`.agents/skills/git-pr/SKILL.md`). Never call `gh pr create` directly.
+
+## Project overview
+
+The BrowserShield backend is a Go service in `../browser-agent-backend`
+(single binary with `http` and `worker` roles). Read its `ARCHITECTURE.md`
+for the layered design (Echo → middleware → Handler → Service → Repository
+→ PostgreSQL/pgx, Redis, asynq) before changing code that crosses the API
+boundary.
+
 Everything is tracked directly in this repository. No git submodules and no
-sibling clones are needed to run the app or OpenSpec.
+sibling clones are needed to run the app or OpenSpec. The former
+`browser-agent-specs` and `browser-agent-skills` repositories (previously
+tracked as submodules) have been deleted; specs and skills are maintained
+here.
 
 - **OpenSpec store:** `openspec/` is tracked here (`config.yaml`, `specs/`,
   `changes/`).
-- **Locked skills:** `.agents/skills/<name>` are tracked copies of the 20
-  frontend skills from
-  [`BrowserShield/browser-agent-skills`](https://github.com/BrowserShield/browser-agent-skills),
-  plus a local copy of the `git-commit` skill from
+- **Skills:** `.agents/skills/<name>` contains the 21 frontend skills from
+  the retired `BrowserShield/browser-agent-skills` repo, the repository's own
+  `browsershield-frontend` and `git-pr` skills, and `git-commit` copied from
   `~/.claude/skills/git-commit`.
+
+## Clone-time setup (skills + specs)
+
+```bash
+openspec status   # reads the tracked openspec/ directory
+```
 
 ## Layout
 
 | Path in this repo | Source |
 |---|---|
-| `.agents/skills/<name>` (frontend profile, 20 skills) | tracked copies from `BrowserShield/browser-agent-skills` |
+| `.agents/skills/<name>` (frontend profile, 21 skills) | tracked copies; maintained directly in this repo |
+| `.agents/skills/browsershield-frontend` | repository house-standard frontend skill; references for design system, component catalog, recipes, quality checklist |
+| `.agents/skills/git-pr` | repository-adapted structured PR workflow + scripts |
 | `.agents/skills/git-commit` | tracked copy of the global `git-commit` skill |
 | `.agents/skills/openspec*` | OpenSpec-CLI-generated folders (real files) |
 | `./openspec` | tracked store directory (`config.yaml`, `specs/`, `changes/`) |
+| `docs/shared/` | shared narrative docs, including the frozen v1 API contract (`api-contracts.md`) |
 
-Skills in use (frontend profile from the collection's `scripts/install.sh`):
-architect, audit, check, debug, develop, document, scope, sync, test,
-skill-creator, frontend-design, webapp-testing, vercel-react-best-practices,
-vercel-composition-patterns, web-design-guidelines, writing-guidelines,
-shadcn, migrate-radix-to-base, agui, browsershield-fingerprint-domain,
-plus git-commit.
+Skills in use (frontend profile): agui, architect, audit,
+browsershield-fingerprint-domain, check, debug, deep-research, develop,
+document, frontend-design, migrate-radix-to-base, scope, shadcn,
+skill-creator, sync, test, vercel-composition-patterns,
+vercel-react-best-practices, web-design-guidelines, webapp-testing,
+writing-guidelines, plus repository-specific browsershield-frontend and
+git-pr, and git-commit.
 
-## Rules
+## Rules of the road
 
 - **Write the OpenSpec first, directly in this repo (not a submodule).**
   Create or update the spec under `openspec/` before building. Frontend specs
-  live in `openspec/specs/frontend/`; shared narrative is in
-  `openspec/`-backed docs from `browser-agent-specs` (`docs/frontend/` and
-  `docs/shared/`). Propose changes with the `openspec-propose` skill before
-  building.
-- **Copy specs over from `browser-agent-specs` when needed.** If a spec or
-  change was authored in the sibling `browser-agent-specs` repo, copy the
-  files into `openspec/` (whole store:
-  `cp -a ../browser-agent-specs/openspec/. openspec/`) and commit them here
-  before implementation. Do not add a git submodule, wrapper directory, or
-  symlink back to `browser-agent-specs`.
-- **Locked skills are copied in, not linked.** `.agents/skills/<name>` are
-  tracked copies from `browser-agent-skills`. Do not edit locked skill copies
-  in place: make the change in the upstream `browser-agent-skills` repo,
-  commit and push there, then copy the updated skill folder into
-  `.agents/skills/<name>` and commit it here.
+  live in `openspec/specs/frontend/`; shared narrative and the frozen v1 API
+  contracts live in `docs/shared/`. Propose changes with the
+  `openspec-propose` skill before building.
+- **Specs are edited directly in `openspec/`** and committed with the
+  frontend code. No submodule pin exists for specs, and the
+  `browser-agent-specs` repo has been deleted. Do not add a git submodule,
+  wrapper directory, or symlink back to it.
+- **Skills are maintained in this repo.** `.agents/skills/<name>` are tracked
+  copies; the upstream `browser-agent-skills` repo has been deleted, so edit
+  the skill here and commit the change in this repo.
 - The `openspec*` skill folders are generated by the OpenSpec CLI
   (`openspec init --scope project --tools opencode`). Refresh them with
   `openspec update`; do not hand-edit.
@@ -75,16 +107,36 @@ plus git-commit.
   versioned; the platform decides, the app enforces; AI explains, never
   decides; device signals only). TBD thresholds/weights in the specs must
   never be invented — flag them instead.
-- The collection's `scripts/install.sh` is the catalogue of profiles
-  (backend / frontend / all); this repo tracks the frontend profile only.
-  Backend-only skills (e.g. `browsershield-go-backend`, `mcp-builder`) are
-  deliberately not included here.
+- This repo tracks the frontend profile only. Backend-only skills (e.g.
+  `browsershield-go-backend`, `mcp-builder`) belong in
+  `../browser-agent-backend` and are deliberately not included here.
+
+## Feature workflow
+
+For new features or behaviour changes, run the skills in this order:
+
+1. **Context and research:** Use the `deep-research` skill for current
+   library, API and domain context, and the `architect` skill to ground the
+   design in this codebase, existing specs and open decisions.
+2. **Write the OpenSpec proposal:** Write the OpenSpec proposal, specs,
+   design and tasks directly in `openspec/`, then validate with
+   `openspec validate --all`. Wait for explicit approval before writing code.
+3. **Develop:** After approval, use the `develop` skill with the approved
+   OpenSpec change to implement the work.
+4. **Test and verify:** Use the `test` skill to add or update tests, then
+   verify the output with `bun run build`, `bunx tsc --noEmit`,
+   `bun run lint`, and `openspec validate --all`. Check the result against
+   the acceptance criteria before creating a PR.
+5. **Create the PR and wait:** Use the `git-pr` skill to push and create the
+   pull request after verification, then wait for review and approval before
+   merging.
 
 ## Verify
 
 ```bash
-bun run build          # production build still passes
-bunx tsc --noEmit      # types
+bun run build            # production build still passes
+bunx tsc --noEmit        # types
+bun run lint             # biome check
 openspec validate --all  # specs in the local openspec/ directory validate
 ```
 

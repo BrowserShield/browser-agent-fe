@@ -1,0 +1,41 @@
+{
+  "skill_name": "browsershield-frontend",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Add a reusable status card section to the frontend for a rule-set sync job showing a green 'Synced' state with a dot and timeline metadata. Produce the React component code and explain which repo primitives/tokens you used.",
+      "expected_output": "A production React component using repository atoms and semantic tokens in dark/light mode without raw colors or duplicated primitives.",
+      "files": [],
+      "expectations": [
+        "Uses an existing repo status primitive (StatusPill and/or ValuePill) rather than a new custom badge or raw span styling",
+        "Uses semantic design tokens from app/globals.css (no raw hex or Tailwind palette colors)",
+        "Handles both dark and light themes through tokens and keeps accessible text/state",
+        "Reuses atoms/primitives or shadcn UI before inventing new components"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Implement a production chat workspace flow that replaces the IceCreamHarness demo scenario machine with real agent events, streaming text, tool steps, and an approval card. Produce the integration code and explain the event mapping, cancellation, and accessibility behavior.",
+      "expected_output": "A production integration using the existing agent-adapter types and harness primitives with real state, cancellation, and no demo simulation in product paths.",
+      "files": [],
+      "expectations": [
+        "Maps AgentEvent thinking/text-delta/text-done/tool/approval/error/done to the documented primitives",
+        "Does not rely on demo scenarios, fake timers, or hardcoded mock data in production paths",
+        "Honors AbortSignal/cancellation and cleans up effects/streams",
+        "Does not let AI auto-approve or decide; approval remains explicit and accessible"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Create a BrowserShield rules page at app/rules/page.tsx that displays server-provided immutable versioned rule sets and their approval status. Produce the page/component code and explain how you respected the design system and BrowserShield invariants.",
+      "expected_output": "A thin server-rendered route with a small client island, semantic tokens, existing table/list/status primitives, no invented thresholds, and no client-side decision logic.",
+      "files": [],
+      "expectations": [
+        "Keeps app/rules/page.tsx as a thin route composition and isolates client interactivity",
+        "Uses repository components/tokens rather than raw markup or raw palette classes",
+        "Treats rule sets as immutable/versioned and displays server decisions without client-side computation",
+        "Does not invent TBD thresholds/weights and includes accessible loading/empty/error states"
+      ]
+    }
+  ]
+}
