@@ -20,6 +20,25 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # BrowserShield — agent skills & specs
 
+## Mandatory first-read skill
+
+Every prompt that touches this repository — building, changing, reviewing, or
+testing pages, components, styles, tokens, hooks, site compositions, or
+frontend specs — **must load `.agents/skills/browsershield-frontend/SKILL.md`
+first**, before any other skill or edit. It is the repository's house
+standard for the production frontend: design tokens and CSS, the
+shadcn/ui-sdk → atoms → primitives → site layering, `IceCreamHarness`,
+accessibility, React 19 / Next 16 conventions, BrowserShield invariants, and
+verification gates. Where another skill conflicts with it, this skill and
+the repository code win.
+
+## Mandatory PR workflow
+
+Create, update, or prepare pull requests only through the `git-pr` skill
+(`.agents/skills/git-pr/SKILL.md`). Never call `gh pr create` directly.
+
+## Project overview
+
 The BrowserShield backend is a Go service in `../browser-agent-backend`
 (single binary with `http` and `worker` roles). Read its `ARCHITECTURE.md`
 for the layered design (Echo → middleware → Handler → Service → Repository
@@ -34,9 +53,10 @@ here.
 
 - **OpenSpec store:** `openspec/` is tracked here (`config.yaml`, `specs/`,
   `changes/`).
-- **Skills:** `.agents/skills/<name>` are tracked copies of the 21 frontend
-  skills from the retired `BrowserShield/browser-agent-skills` repo, plus a
-  local copy of the `git-commit` skill from `~/.claude/skills/git-commit`.
+- **Skills:** `.agents/skills/<name>` contains the 21 frontend skills from
+  the retired `BrowserShield/browser-agent-skills` repo, the repository's own
+  `browsershield-frontend` and `git-pr` skills, and `git-commit` copied from
+  `~/.claude/skills/git-commit`.
 
 ## Clone-time setup (skills + specs)
 
@@ -49,6 +69,8 @@ openspec status   # reads the tracked openspec/ directory
 | Path in this repo | Source |
 |---|---|
 | `.agents/skills/<name>` (frontend profile, 21 skills) | tracked copies; maintained directly in this repo |
+| `.agents/skills/browsershield-frontend` | repository house-standard frontend skill; references for design system, component catalog, recipes, quality checklist |
+| `.agents/skills/git-pr` | repository-adapted structured PR workflow + scripts |
 | `.agents/skills/git-commit` | tracked copy of the global `git-commit` skill |
 | `.agents/skills/openspec*` | OpenSpec-CLI-generated folders (real files) |
 | `./openspec` | tracked store directory (`config.yaml`, `specs/`, `changes/`) |
@@ -59,7 +81,8 @@ browsershield-fingerprint-domain, check, debug, deep-research, develop,
 document, frontend-design, migrate-radix-to-base, scope, shadcn,
 skill-creator, sync, test, vercel-composition-patterns,
 vercel-react-best-practices, web-design-guidelines, webapp-testing,
-writing-guidelines, plus git-commit.
+writing-guidelines, plus repository-specific browsershield-frontend and
+git-pr, and git-commit.
 
 ## Rules of the road
 
@@ -104,8 +127,9 @@ For new features or behaviour changes, run the skills in this order:
    verify the output with `bun run build`, `bunx tsc --noEmit`,
    `bun run lint`, and `openspec validate --all`. Check the result against
    the acceptance criteria before creating a PR.
-5. **Create the PR and wait:** Create the pull request after verification
-   and wait for review and approval before merging.
+5. **Create the PR and wait:** Use the `git-pr` skill to push and create the
+   pull request after verification, then wait for review and approval before
+   merging.
 
 ## Verify
 
